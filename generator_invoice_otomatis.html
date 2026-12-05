@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>InvoicePro - SENSASI PRODUCTIONS (PDF & JPEG)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -37,7 +37,21 @@
             background: #94a3b8;
         }
 
-        /* Kertas A4 Preview Styling */
+        /* Wrapper responsif untuk scaling kertas A4 di layar HP */
+        .a4-scale-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow: hidden;
+        }
+
+        .a4-scale-inner {
+            transform-origin: top center;
+            transition: transform 0.15s ease-out;
+        }
+
+        /* Kertas A4 Preview Styling (Ukuran Fisik Tetap untuk Export Presisi) */
         .a4-container {
             width: 210mm;
             min-height: 297mm;
@@ -53,10 +67,25 @@
             justify-content: space-between;
         }
 
+        /* Cegah auto-zoom browser HP saat mengetik input */
+        @media (max-width: 1023px) {
+            input[type="text"],
+            input[type="number"],
+            input[type="date"],
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+
         /* Mode Print Browser Bawaan */
         @media print {
             body * {
                 visibility: hidden;
+            }
+            .a4-scale-inner {
+                transform: none !important;
+                width: auto !important;
+                height: auto !important;
             }
             #invoice-paper, #invoice-paper * {
                 visibility: visible;
@@ -95,49 +124,49 @@
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-indigo-600 selection:text-white">
+<body class="text-slate-800 antialiased selection:bg-indigo-600 selection:text-white pb-20 lg:pb-0">
 
     <!-- Toast Notification Container -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+    <div id="toast-container" class="fixed bottom-20 lg:bottom-5 right-4 left-4 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
 
     <!-- Modal Konfirmasi Custom -->
     <div id="custom-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl border border-slate-200 transform transition-all">
+        <div class="bg-white rounded-xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-200 transform transition-all">
             <div class="flex items-center gap-3 text-amber-600 mb-3">
-                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
-                <h3 id="modal-title" class="text-lg font-bold text-slate-900">Konfirmasi Tindakan</h3>
+                <i data-lucide="alert-triangle" class="w-6 h-6 shrink-0"></i>
+                <h3 id="modal-title" class="text-base sm:text-lg font-bold text-slate-900">Konfirmasi Tindakan</h3>
             </div>
             <p id="modal-message" class="text-sm text-slate-600 mb-6 leading-relaxed">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
-            <div class="flex justify-end gap-3">
-                <button id="modal-cancel" class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Batal</button>
-                <button id="modal-confirm" class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">Ya, Lanjutkan</button>
+            <div class="flex justify-end gap-2.5">
+                <button id="modal-cancel" class="px-4 py-2.5 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition">Batal</button>
+                <button id="modal-confirm" class="px-4 py-2.5 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition">Ya, Lanjutkan</button>
             </div>
         </div>
     </div>
 
     <!-- Modal Riwayat Invoice -->
-    <div id="history-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
-        <div class="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
-            <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+    <div id="history-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3.5 border-b border-slate-200">
                 <div class="flex items-center gap-2.5">
                     <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
                         <i data-lucide="history" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="text-lg font-bold text-slate-900">Riwayat Invoice Tersimpan</h3>
-                        <p class="text-xs text-slate-500">Data tersimpan secara lokal di browser Anda (localStorage)</p>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900">Riwayat Invoice</h3>
+                        <p class="text-[11px] sm:text-xs text-slate-500">Tersimpan lokal di browser perangkat ini</p>
                     </div>
                 </div>
-                <button onclick="closeHistoryModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
+                <button onclick="closeHistoryModal()" class="p-2 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <div id="history-list" class="overflow-y-auto py-4 space-y-2.5 flex-1">
+            <div id="history-list" class="overflow-y-auto py-3.5 space-y-2.5 flex-1">
                 <!-- Item riwayat dirender via JS -->
             </div>
-            <div class="pt-4 border-t border-slate-200 flex justify-between items-center">
-                <button onclick="clearAllHistory()" class="text-xs font-medium text-rose-600 hover:text-rose-700 flex items-center gap-1">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Semua Riwayat
+            <div class="pt-3.5 border-t border-slate-200 flex justify-between items-center">
+                <button onclick="clearAllHistory()" class="text-xs font-medium text-rose-600 hover:text-rose-700 flex items-center gap-1 py-1.5">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Semua
                 </button>
                 <button onclick="closeHistoryModal()" class="px-4 py-2 text-sm font-medium bg-slate-800 text-white rounded-lg hover:bg-slate-900">Tutup</button>
             </div>
@@ -146,61 +175,75 @@
 
     <!-- Top Navigation Bar -->
     <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 no-print">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-[1600px] mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Brand -->
-            <div class="flex items-center gap-3">
-                <div class="bg-indigo-600 p-2 rounded-lg shadow-inner">
-                    <i data-lucide="file-spreadsheet" class="w-5 h-5 text-white"></i>
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="bg-indigo-600 p-1.5 sm:p-2 rounded-lg shadow-inner shrink-0">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
                 </div>
-                <div>
-                    <h1 class="font-bold text-base sm:text-lg tracking-tight leading-none">InvoicePro <span class="text-indigo-400 font-normal text-xs ml-1 px-1.5 py-0.5 bg-indigo-950 border border-indigo-800 rounded">SENSASI PRODUCTIONS</span></h1>
+                <div class="truncate">
+                    <h1 class="font-bold text-sm sm:text-lg tracking-tight leading-none truncate">
+                        InvoicePro <span class="text-indigo-400 font-normal text-[10px] sm:text-xs ml-1 px-1.5 py-0.5 bg-indigo-950 border border-indigo-800 rounded">SENSASI PRODUCTIONS</span>
+                    </h1>
                     <p class="text-[11px] text-slate-400 hidden sm:block mt-0.5">Generator Invoice Otomatis Tanpa Database • Export PDF & JPEG</p>
                 </div>
             </div>
 
-            <!-- Action Buttons -->
-            <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-                <button onclick="openHistoryModal()" class="px-3 py-2 text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 flex items-center gap-1.5 transition" title="Lihat Riwayat Invoice">
+            <!-- Action Buttons (Desktop Full, Mobile Compact) -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                <button onclick="openHistoryModal()" class="px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 flex items-center gap-1.5 transition" title="Lihat Riwayat Invoice">
                     <i data-lucide="folder-clock" class="w-4 h-4 text-amber-400"></i>
                     <span class="hidden md:inline">Riwayat</span>
                     <span id="history-badge" class="bg-slate-700 text-slate-200 text-[10px] px-1.5 py-0.5 rounded-full">0</span>
                 </button>
 
-                <button onclick="saveCurrentInvoiceToHistory()" class="px-3 py-2 text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 flex items-center gap-1.5 transition" title="Simpan ke Riwayat Browser">
+                <button onclick="saveCurrentInvoiceToHistory()" class="hidden lg:flex px-3 py-2 text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg border border-slate-700 items-center gap-1.5 transition" title="Simpan ke Riwayat Browser">
                     <i data-lucide="save" class="w-4 h-4 text-emerald-400"></i>
-                    <span class="hidden sm:inline">Simpan</span>
+                    <span>Simpan</span>
                 </button>
 
-                <div class="h-6 w-px bg-slate-700 mx-0.5 hidden sm:block"></div>
+                <div class="h-6 w-px bg-slate-700 mx-0.5 hidden lg:block"></div>
 
-                <button onclick="window.print()" class="px-3 py-2 text-xs sm:text-sm font-medium bg-slate-700 hover:bg-slate-600 text-white rounded-lg flex items-center gap-1.5 transition" title="Cetak langsung via Browser">
+                <button onclick="window.print()" class="hidden lg:flex px-3 py-2 text-xs sm:text-sm font-medium bg-slate-700 hover:bg-slate-600 text-white rounded-lg items-center gap-1.5 transition" title="Cetak langsung via Browser">
                     <i data-lucide="printer" class="w-4 h-4"></i>
-                    <span class="hidden lg:inline">Print</span>
+                    <span>Print</span>
                 </button>
 
-                <button id="btn-export-jpeg" onclick="exportToJPEG()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                <button id="btn-export-jpeg" onclick="exportToJPEG()" class="hidden lg:flex px-3.5 py-2 text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow-sm items-center gap-1.5 transition">
                     <i data-lucide="image" class="w-4 h-4"></i>
                     <span>Export JPEG</span>
                 </button>
 
-                <button id="btn-export-pdf" onclick="exportToPDF()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg shadow-sm flex items-center gap-1.5 transition">
+                <button id="btn-export-pdf" onclick="exportToPDF()" class="hidden lg:flex px-3.5 py-2 text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg shadow-sm items-center gap-1.5 transition">
                     <i data-lucide="file-down" class="w-4 h-4"></i>
                     <span>Export PDF</span>
                 </button>
             </div>
         </div>
+
+        <!-- Mobile Switcher Tab (Form vs Preview A4) -->
+        <div class="lg:hidden bg-slate-800/95 border-t border-slate-700 px-3 py-2 grid grid-cols-2 gap-2">
+            <button type="button" id="mobile-tab-editor" onclick="switchMobileView('editor')" class="py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm transition">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+                <span>Isi Data Invoice</span>
+            </button>
+            <button type="button" id="mobile-tab-preview" onclick="switchMobileView('preview')" class="py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-slate-700/70 text-slate-300 hover:text-white transition">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                <span>Lihat Preview A4</span>
+            </button>
+        </div>
     </header>
 
-    <!-- Main Workspace Layout (Split View) -->
+    <!-- Main Workspace Layout (Split View on Desktop, Tab View on Mobile) -->
     <main class="max-w-[1600px] mx-auto flex flex-col lg:flex-row min-h-[calc(100vh-4rem)]">
 
         <!-- LEFT SIDEBAR: FORM EDITOR -->
-        <aside class="w-full lg:w-[460px] xl:w-[500px] bg-white border-r border-slate-200 p-4 sm:p-6 overflow-y-auto lg:h-[calc(100vh-4rem)] lg:sticky lg:top-16 space-y-6 no-print shrink-0">
+        <aside id="panel-editor" class="w-full lg:w-[460px] xl:w-[500px] bg-white border-r border-slate-200 p-3.5 sm:p-6 overflow-y-auto lg:h-[calc(100vh-4rem)] lg:sticky lg:top-16 space-y-5 no-print shrink-0">
 
             <!-- Quick Toolbar -->
-            <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
                 <div class="flex items-center gap-2 text-xs text-slate-600">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
                     <span>Identitas Usaha Terkunci</span>
                 </div>
                 <div class="flex items-center gap-2">
@@ -215,23 +258,23 @@
 
             <!-- 1. DATA PROFIL USAHA / PENGIRIM (TERKUNCI) -->
             <section class="border border-slate-200 rounded-xl overflow-hidden">
-                <button type="button" onclick="toggleSection('sec-sender')" class="w-full flex items-center justify-between p-3.5 bg-slate-900 text-white font-semibold text-sm">
+                <button type="button" onclick="toggleSection('sec-sender')" class="w-full flex items-center justify-between p-3.5 bg-slate-900 text-white font-semibold text-xs sm:text-sm text-left">
                     <span class="flex items-center gap-2">
-                        <i data-lucide="lock" class="w-4 h-4 text-amber-400"></i>
-                        1. Profil Usaha, Sosmed & Rekening (Terkunci)
+                        <i data-lucide="lock" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <span>1. Profil Usaha, Sosmed & Rekening (Terkunci)</span>
                     </span>
-                    <i data-lucide="chevron-down" id="icon-sec-sender" class="w-4 h-4 transition-transform"></i>
+                    <i data-lucide="chevron-down" id="icon-sec-sender" class="w-4 h-4 transition-transform shrink-0" style="transform: rotate(-90deg);"></i>
                 </button>
-                <div id="sec-sender" class="p-4 space-y-3.5 bg-slate-50/70">
+                <div id="sec-sender" class="hidden p-4 space-y-3.5 bg-slate-50/70">
                     <!-- Logo Default dari Folder + Opsi Ganti Manual -->
                     <div class="flex items-center gap-3.5 bg-white p-2.5 rounded-lg border border-slate-200">
                         <div class="w-16 h-16 rounded-lg border border-slate-200 flex items-center justify-center bg-slate-50 overflow-hidden shrink-0">
                             <img id="sender-logo-thumb" src="sp logo.png" alt="Logo SP" class="w-full h-full object-contain" onerror="handleLogoFallback(this)">
                         </div>
-                        <div class="flex-1">
-                            <label class="block text-xs font-semibold text-slate-700">Logo Usaha (Default dari Folder)</label>
-                            <p id="logo-source-label" class="text-[11px] text-slate-500 mt-0.5 font-mono bg-slate-100 px-2 py-0.5 rounded inline-block">sp logo.png</p>
-                            <div class="mt-1.5 flex items-center gap-2">
+                        <div class="flex-1 min-w-0">
+                            <label class="block text-xs font-semibold text-slate-700">Logo Usaha (Default Folder)</label>
+                            <p id="logo-source-label" class="text-[11px] text-slate-500 mt-0.5 font-mono bg-slate-100 px-2 py-0.5 rounded inline-block truncate max-w-full">sp logo.png</p>
+                            <div class="mt-1.5 flex flex-wrap items-center gap-2">
                                 <label class="cursor-pointer px-2.5 py-1 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded border border-slate-300 transition">
                                     Ganti Logo
                                     <input type="file" id="input-logo" accept="image/*" class="hidden" onchange="handleManualLogoUpload(event)">
@@ -260,12 +303,12 @@
 
             <!-- 2. DETAIL INVOICE & DATA KLIEN -->
             <section class="border border-slate-200 rounded-xl overflow-hidden">
-                <button type="button" onclick="toggleSection('sec-client')" class="w-full flex items-center justify-between p-3.5 bg-slate-800 text-white font-semibold text-sm">
+                <button type="button" onclick="toggleSection('sec-client')" class="w-full flex items-center justify-between p-3.5 bg-slate-800 text-white font-semibold text-xs sm:text-sm text-left">
                     <span class="flex items-center gap-2">
-                        <i data-lucide="user-check" class="w-4 h-4 text-emerald-400"></i>
-                        2. Detail Invoice & Data Pelanggan
+                        <i data-lucide="user-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                        <span>2. Detail Invoice & Data Pelanggan</span>
                     </span>
-                    <i data-lucide="chevron-down" id="icon-sec-client" class="w-4 h-4 transition-transform"></i>
+                    <i data-lucide="chevron-down" id="icon-sec-client" class="w-4 h-4 transition-transform shrink-0"></i>
                 </button>
                 <div id="sec-client" class="p-4 space-y-3.5 bg-white">
                     <!-- Nomor Invoice Otomatis -->
@@ -276,7 +319,7 @@
                         </div>
                         <div class="flex gap-2">
                             <input type="text" id="inv-number" oninput="renderPreview()" class="flex-1 px-3 py-2 text-sm font-mono font-semibold bg-slate-50 border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-                            <button type="button" onclick="incrementInvoiceNumber()" title="Naikkan nomor urut (+1)" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-300 text-xs font-bold transition">+1</button>
+                            <button type="button" onclick="incrementInvoiceNumber()" title="Naikkan nomor urut (+1)" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg border border-slate-300 text-xs font-bold transition">+1</button>
                         </div>
                     </div>
 
@@ -284,20 +327,20 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1.5">Status Tagihan</label>
                         <div class="grid grid-cols-3 gap-2">
-                            <button type="button" onclick="setInvoiceStatus('BELUM LUNAS')" id="status-btn-unpaid" class="status-selector py-2 px-2 text-xs font-bold rounded-lg border-2 transition text-center">
+                            <button type="button" onclick="setInvoiceStatus('BELUM LUNAS')" id="status-btn-unpaid" class="status-selector py-2.5 px-1.5 text-[11px] sm:text-xs font-bold rounded-lg border-2 transition text-center">
                                 BELUM LUNAS
                             </button>
-                            <button type="button" onclick="setInvoiceStatus('DP')" id="status-btn-dp" class="status-selector py-2 px-2 text-xs font-bold rounded-lg border-2 transition text-center">
+                            <button type="button" onclick="setInvoiceStatus('DP')" id="status-btn-dp" class="status-selector py-2.5 px-1.5 text-[11px] sm:text-xs font-bold rounded-lg border-2 transition text-center">
                                 DP / CICILAN
                             </button>
-                            <button type="button" onclick="setInvoiceStatus('LUNAS')" id="status-btn-paid" class="status-selector py-2 px-2 text-xs font-bold rounded-lg border-2 transition text-center">
+                            <button type="button" onclick="setInvoiceStatus('LUNAS')" id="status-btn-paid" class="status-selector py-2.5 px-1.5 text-[11px] sm:text-xs font-bold rounded-lg border-2 transition text-center">
                                 LUNAS
                             </button>
                         </div>
                     </div>
 
-                    <!-- Tanggal Invoice & Jatuh Tempo (BISA DIUBAH) -->
-                    <div class="grid grid-cols-2 gap-3">
+                    <!-- Tanggal Invoice & Jatuh Tempo -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Invoice</label>
                             <input type="date" id="inv-date" oninput="renderPreview()" onchange="renderPreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
@@ -328,14 +371,14 @@
                 </div>
             </section>
 
-            <!-- 3. DAFTAR ITEM BARANG / JASA (BEBAS DIUBAH & DITAMBAH) -->
+            <!-- 3. DAFTAR ITEM BARANG / JASA -->
             <section class="border border-slate-200 rounded-xl overflow-hidden">
-                <div class="flex items-center justify-between p-3.5 bg-slate-800 text-white font-semibold text-sm">
+                <div class="flex items-center justify-between p-3.5 bg-slate-800 text-white font-semibold text-xs sm:text-sm">
                     <span class="flex items-center gap-2">
-                        <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-400"></i>
-                        3. Item Barang / Jasa
+                        <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                        <span>3. Item Barang / Jasa</span>
                     </span>
-                    <button type="button" onclick="addItemRow()" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-md flex items-center gap-1 transition">
+                    <button type="button" onclick="addItemRow()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-md flex items-center gap-1 transition">
                         <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah Item
                     </button>
                 </div>
@@ -346,9 +389,9 @@
 
             <!-- 4. KALKULASI PAJAK, DISKON, ONGKIR, DP & CATATAN -->
             <section class="border border-slate-200 rounded-xl overflow-hidden">
-                <div class="p-3.5 bg-slate-800 text-white font-semibold text-sm flex items-center gap-2">
-                    <i data-lucide="calculator" class="w-4 h-4 text-sky-400"></i>
-                    4. Potongan, Pajak, DP & Catatan
+                <div class="p-3.5 bg-slate-800 text-white font-semibold text-xs sm:text-sm flex items-center gap-2">
+                    <i data-lucide="calculator" class="w-4 h-4 text-sky-400 shrink-0"></i>
+                    <span>4. Potongan, Pajak, DP & Catatan</span>
                 </div>
                 <div class="p-4 space-y-3.5 bg-white">
                     <div class="grid grid-cols-2 gap-3">
@@ -364,7 +407,7 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ongkir / Biaya Lain (Rp)</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Ongkir / Biaya (Rp)</label>
                             <input type="number" id="calc-shipping" min="0" value="0" oninput="renderPreview()" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
                         <div>
@@ -380,7 +423,7 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Penandatangan</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Penandatangan</label>
                             <input type="text" id="signer-name" oninput="renderPreview()" placeholder="Febriyanti" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
                         <div>
@@ -391,170 +434,203 @@
                 </div>
             </section>
 
+            <!-- Tombol Cepat Lihat Preview di Bawah Form (Khusus HP) -->
+            <div class="lg:hidden pt-1">
+                <button type="button" onclick="switchMobileView('preview')" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm rounded-xl shadow flex items-center justify-center gap-2 transition">
+                    <i data-lucide="eye" class="w-4 h-4 text-indigo-400"></i>
+                    <span>Lihat Hasil Preview Kertas A4</span>
+                </button>
+            </div>
+
         </aside>
 
         <!-- RIGHT AREA: LIVE A4 PAPER PREVIEW -->
-        <section class="flex-1 bg-slate-200/80 p-4 sm:p-8 overflow-x-auto flex flex-col items-center">
+        <section id="panel-preview" class="hidden lg:flex flex-1 bg-slate-200/80 p-3 sm:p-8 flex-col items-center">
             
             <!-- Preview Helper Bar -->
-            <div class="w-full max-w-[210mm] mb-4 flex items-center justify-between text-xs text-slate-600 no-print">
+            <div class="w-full max-w-[210mm] mb-3 sm:mb-4 flex items-center justify-between text-xs text-slate-600 no-print">
                 <div class="flex items-center gap-2">
-                    <span class="px-2 py-1 bg-white rounded-md font-semibold text-slate-700 shadow-sm border border-slate-200">Live Preview A4 (210 × 297 mm)</span>
-                    <span class="hidden sm:inline">Tampilan hasil cetak presisi</span>
+                    <span class="px-2.5 py-1 bg-white rounded-md font-semibold text-slate-700 shadow-sm border border-slate-200">Preview A4 (210 × 297 mm)</span>
+                    <span id="zoom-indicator" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded-md font-semibold border border-indigo-200 lg:hidden">Fit Layar HP</span>
                 </div>
                 <div class="font-medium text-slate-500">
                     Mata Uang: <strong class="text-slate-800">IDR (Rp)</strong>
                 </div>
             </div>
 
-            <!-- KERTAS A4 INVOICE (TARGET EXPORT PDF & JPEG) -->
-            <div id="invoice-paper" class="a4-container">
-                
-                <!-- TOP & MIDDLE CONTENT -->
-                <div>
-                    <!-- Header: Logo + Company Info & INVOICE Title -->
-                    <div class="flex justify-between items-start gap-6 border-b-2 border-slate-900 pb-5">
-                        <div class="flex items-start gap-4 max-w-[68%]">
-                            <img id="prev-logo" src="sp logo.png" alt="Logo Usaha" class="w-16 h-16 object-contain rounded shrink-0" onerror="handleLogoFallback(this)">
-                            <div>
-                                <h2 id="prev-sender-name" class="text-xl font-extrabold text-slate-900 tracking-tight leading-snug">SENSASI PRODUCTIONS</h2>
-                                <p id="prev-sender-address" class="text-[11px] text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
+            <!-- RESPONSIVE SCALING CONTAINER FOR A4 PAPER -->
+            <div id="a4-scale-wrapper" class="a4-scale-wrapper">
+                <div id="a4-scale-inner" class="a4-scale-inner">
+                    
+                    <!-- KERTAS A4 INVOICE (TARGET EXPORT PDF & JPEG) -->
+                    <div id="invoice-paper" class="a4-container">
+                        
+                        <!-- TOP & MIDDLE CONTENT -->
+                        <div>
+                            <!-- Header: Logo + Company Info & INVOICE Title -->
+                            <div class="flex justify-between items-start gap-6 border-b-2 border-slate-900 pb-5">
+                                <div class="flex items-start gap-4 max-w-[68%]">
+                                    <img id="prev-logo" src="sp logo.png" alt="Logo Usaha" class="w-16 h-16 object-contain rounded shrink-0" onerror="handleLogoFallback(this)">
+                                    <div>
+                                        <h2 id="prev-sender-name" class="text-xl font-extrabold text-slate-900 tracking-tight leading-snug">SENSASI PRODUCTIONS</h2>
+                                        <p id="prev-sender-address" class="text-[11px] text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
+                                    </div>
+                                </div>
+
+                                <div class="text-right shrink-0">
+                                    <h1 class="text-3xl font-black tracking-wider text-slate-900 uppercase">INVOICE</h1>
+                                    <p id="prev-inv-number" class="text-sm font-mono font-bold text-indigo-700 mt-1">INV/2026/12/001</p>
+                                    
+                                    <!-- Status Stamp Badge -->
+                                    <div class="mt-3">
+                                        <span id="prev-status-badge" class="status-stamp text-xs border-rose-600 text-rose-600 bg-rose-50">
+                                            BELUM LUNAS
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Meta Info: Ditagihkan Kepada & Tanggal -->
+                            <div class="grid grid-cols-12 gap-6 py-5">
+                                <div class="col-span-7">
+                                    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Ditagihkan Kepada:</p>
+                                    <h3 id="prev-client-name" class="text-base font-bold text-slate-900">Pelanggan</h3>
+                                    <p id="prev-client-contact" class="text-xs font-medium text-slate-700 mt-0.5"></p>
+                                    <p id="prev-client-address" class="text-xs text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
+                                </div>
+
+                                <div class="col-span-5 flex flex-col justify-start items-end">
+                                    <div class="w-full max-w-[235px] bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
+                                        <div class="flex justify-between text-xs">
+                                            <span class="text-slate-500 font-medium">Tanggal Invoice:</span>
+                                            <span id="prev-inv-date" class="font-bold text-slate-900">-</span>
+                                        </div>
+                                        <div class="flex justify-between text-xs">
+                                            <span class="text-slate-500 font-medium">Jatuh Tempo:</span>
+                                            <span id="prev-inv-due-date" class="font-bold text-slate-900">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Table Items -->
+                            <div class="mt-1">
+                                <table class="w-full border-collapse text-left">
+                                    <thead>
+                                        <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
+                                            <th class="py-2.5 px-3 font-semibold rounded-tl-md w-10 text-center">No</th>
+                                            <th class="py-2.5 px-3 font-semibold">Deskripsi Barang / Jasa</th>
+                                            <th class="py-2.5 px-3 font-semibold text-center w-16">Qty</th>
+                                            <th class="py-2.5 px-3 font-semibold text-right w-32">Harga Satuan</th>
+                                            <th id="th-item-disc" class="py-2.5 px-3 font-semibold text-right w-24 hidden">Diskon</th>
+                                            <th class="py-2.5 px-3 font-semibold text-right rounded-tr-md w-36">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="prev-items-tbody" class="text-xs divide-y divide-slate-200 border-b border-slate-300">
+                                        <!-- Rows injected via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Bottom Calculation & Payment Info -->
+                            <div class="grid grid-cols-12 gap-6 mt-6 items-start">
+                                <!-- Left: Payment Info & Notes -->
+                                <div class="col-span-6 space-y-4">
+                                    <div id="prev-payment-box" class="bg-slate-50 border border-slate-200 rounded-lg p-3.5">
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                                            Informasi Pembayaran
+                                        </p>
+                                        <p id="prev-sender-payment" class="text-xs font-medium text-slate-800 whitespace-pre-line leading-relaxed"></p>
+                                    </div>
+
+                                    <div id="prev-notes-box" class="hidden">
+                                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Catatan:</p>
+                                        <p id="prev-notes" class="text-xs text-slate-600 whitespace-pre-line leading-relaxed"></p>
+                                    </div>
+                                </div>
+
+                                <!-- Right: Financial Summary -->
+                                <div class="col-span-6">
+                                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2 text-xs">
+                                        <div class="flex justify-between text-slate-600">
+                                            <span>Subtotal</span>
+                                            <span id="prev-subtotal" class="font-semibold text-slate-900">Rp 0</span>
+                                        </div>
+
+                                        <div id="row-prev-discount" class="flex justify-between text-emerald-700 hidden">
+                                            <span>Diskon Global</span>
+                                            <span id="prev-discount" class="font-semibold">- Rp 0</span>
+                                        </div>
+
+                                        <div id="row-prev-tax" class="flex justify-between text-slate-600 hidden">
+                                            <span id="prev-tax-label">Pajak / PPN (0%)</span>
+                                            <span id="prev-tax" class="font-semibold text-slate-900">Rp 0</span>
+                                        </div>
+
+                                        <div id="row-prev-shipping" class="flex justify-between text-slate-600 hidden">
+                                            <span>Ongkir / Biaya Tambahan</span>
+                                            <span id="prev-shipping" class="font-semibold text-slate-900">Rp 0</span>
+                                        </div>
+
+                                        <div class="border-t border-slate-300 pt-2 flex justify-between items-center text-sm font-extrabold text-slate-900">
+                                            <span>TOTAL TAGIHAN</span>
+                                            <span id="prev-grand-total">Rp 0</span>
+                                        </div>
+
+                                        <div id="row-prev-dp" class="flex justify-between text-amber-700 font-medium pt-1 hidden">
+                                            <span>Uang Muka (DP) Dibayar</span>
+                                            <span id="prev-dp">- Rp 0</span>
+                                        </div>
+
+                                        <div id="row-prev-balance" class="border-t-2 border-slate-900 pt-2.5 mt-1 flex justify-between items-center text-base font-black text-indigo-700 hidden">
+                                            <span>SISA TAGIHAN</span>
+                                            <span id="prev-balance-due">Rp 0</span>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="text-right shrink-0">
-                            <h1 class="text-3xl font-black tracking-wider text-slate-900 uppercase">INVOICE</h1>
-                            <p id="prev-inv-number" class="text-sm font-mono font-bold text-indigo-700 mt-1">INV/2026/12/001</p>
-                            
-                            <!-- Status Stamp Badge -->
-                            <div class="mt-3">
-                                <span id="prev-status-badge" class="status-stamp text-xs border-rose-600 text-rose-600 bg-rose-50">
-                                    BELUM LUNAS
-                                </span>
+                        <!-- FOOTER: SIGNATURE & GENERATOR STAMP -->
+                        <div class="pt-8 mt-6 border-t border-slate-200 flex justify-between items-end">
+                            <div class="text-[10px] text-slate-400">
+                                <p>Dokumen ini sah dan diterbitkan secara elektronik.</p>
+                                <p id="prev-generated-timestamp" class="mt-0.5"></p>
+                            </div>
+
+                            <div class="text-center min-w-[180px]">
+                                <p class="text-xs text-slate-500 mb-14">Hormat kami,</p>
+                                <p id="prev-signer-name" class="text-xs font-bold text-slate-900 border-b border-slate-400 pb-1 px-4 inline-block min-w-[150px]">Febriyanti</p>
+                                <p id="prev-signer-role" class="text-[11px] text-slate-500 mt-1">Marketing</p>
                             </div>
                         </div>
+
                     </div>
+                    <!-- END KERTAS A4 -->
 
-                    <!-- Meta Info: Ditagihkan Kepada & Tanggal -->
-                    <div class="grid grid-cols-12 gap-6 py-5">
-                        <div class="col-span-7">
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Ditagihkan Kepada:</p>
-                            <h3 id="prev-client-name" class="text-base font-bold text-slate-900">Pelanggan</h3>
-                            <p id="prev-client-contact" class="text-xs font-medium text-slate-700 mt-0.5"></p>
-                            <p id="prev-client-address" class="text-xs text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
-                        </div>
-
-                        <div class="col-span-5 flex flex-col justify-start items-end">
-                            <div class="w-full max-w-[235px] bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2">
-                                <div class="flex justify-between text-xs">
-                                    <span class="text-slate-500 font-medium">Tanggal Invoice:</span>
-                                    <span id="prev-inv-date" class="font-bold text-slate-900">-</span>
-                                </div>
-                                <div class="flex justify-between text-xs">
-                                    <span class="text-slate-500 font-medium">Jatuh Tempo:</span>
-                                    <span id="prev-inv-due-date" class="font-bold text-slate-900">-</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Table Items -->
-                    <div class="mt-1">
-                        <table class="w-full border-collapse text-left">
-                            <thead>
-                                <tr class="bg-slate-900 text-white text-[11px] uppercase tracking-wider">
-                                    <th class="py-2.5 px-3 font-semibold rounded-tl-md w-10 text-center">No</th>
-                                    <th class="py-2.5 px-3 font-semibold">Deskripsi Barang / Jasa</th>
-                                    <th class="py-2.5 px-3 font-semibold text-center w-16">Qty</th>
-                                    <th class="py-2.5 px-3 font-semibold text-right w-32">Harga Satuan</th>
-                                    <th id="th-item-disc" class="py-2.5 px-3 font-semibold text-right w-24 hidden">Diskon</th>
-                                    <th class="py-2.5 px-3 font-semibold text-right rounded-tr-md w-36">Subtotal</th>
-                                </tr>
-                            </thead>
-                            <tbody id="prev-items-tbody" class="text-xs divide-y divide-slate-200 border-b border-slate-300">
-                                <!-- Rows injected via JS -->
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Bottom Calculation & Payment Info -->
-                    <div class="grid grid-cols-12 gap-6 mt-6 items-start">
-                        <!-- Left: Payment Info & Notes -->
-                        <div class="col-span-6 space-y-4">
-                            <div id="prev-payment-box" class="bg-slate-50 border border-slate-200 rounded-lg p-3.5">
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                                    Informasi Pembayaran
-                                </p>
-                                <p id="prev-sender-payment" class="text-xs font-medium text-slate-800 whitespace-pre-line leading-relaxed"></p>
-                            </div>
-
-                            <div id="prev-notes-box" class="hidden">
-                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Catatan:</p>
-                                <p id="prev-notes" class="text-xs text-slate-600 whitespace-pre-line leading-relaxed"></p>
-                            </div>
-                        </div>
-
-                        <!-- Right: Financial Summary -->
-                        <div class="col-span-6">
-                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 space-y-2 text-xs">
-                                <div class="flex justify-between text-slate-600">
-                                    <span>Subtotal</span>
-                                    <span id="prev-subtotal" class="font-semibold text-slate-900">Rp 0</span>
-                                </div>
-
-                                <div id="row-prev-discount" class="flex justify-between text-emerald-700 hidden">
-                                    <span>Diskon Global</span>
-                                    <span id="prev-discount" class="font-semibold">- Rp 0</span>
-                                </div>
-
-                                <div id="row-prev-tax" class="flex justify-between text-slate-600 hidden">
-                                    <span id="prev-tax-label">Pajak / PPN (0%)</span>
-                                    <span id="prev-tax" class="font-semibold text-slate-900">Rp 0</span>
-                                </div>
-
-                                <div id="row-prev-shipping" class="flex justify-between text-slate-600 hidden">
-                                    <span>Ongkir / Biaya Tambahan</span>
-                                    <span id="prev-shipping" class="font-semibold text-slate-900">Rp 0</span>
-                                </div>
-
-                                <div class="border-t border-slate-300 pt-2 flex justify-between items-center text-sm font-extrabold text-slate-900">
-                                    <span>TOTAL TAGIHAN</span>
-                                    <span id="prev-grand-total">Rp 0</span>
-                                </div>
-
-                                <div id="row-prev-dp" class="flex justify-between text-amber-700 font-medium pt-1 hidden">
-                                    <span>Uang Muka (DP) Dibayar</span>
-                                    <span id="prev-dp">- Rp 0</span>
-                                </div>
-
-                                <div id="row-prev-balance" class="border-t-2 border-slate-900 pt-2.5 mt-1 flex justify-between items-center text-base font-black text-indigo-700 hidden">
-                                    <span>SISA TAGIHAN</span>
-                                    <span id="prev-balance-due">Rp 0</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
                 </div>
-
-                <!-- FOOTER: SIGNATURE & GENERATOR STAMP -->
-                <div class="pt-8 mt-6 border-t border-slate-200 flex justify-between items-end">
-                    <div class="text-[10px] text-slate-400">
-                        <p>Dokumen ini sah dan diterbitkan secara elektronik.</p>
-                        <p id="prev-generated-timestamp" class="mt-0.5"></p>
-                    </div>
-
-                    <div class="text-center min-w-[180px]">
-                        <p class="text-xs text-slate-500 mb-14">Hormat kami,</p>
-                        <p id="prev-signer-name" class="text-xs font-bold text-slate-900 border-b border-slate-400 pb-1 px-4 inline-block min-w-[150px]">Febriyanti</p>
-                        <p id="prev-signer-role" class="text-[11px] text-slate-500 mt-1">Marketing</p>
-                    </div>
-                </div>
-
             </div>
-            <!-- END KERTAS A4 -->
 
         </section>
     </main>
+
+    <!-- MOBILE STICKY BOTTOM ACTION BAR -->
+    <div class="lg:hidden fixed bottom-0 inset-x-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-3 py-2.5 z-30 no-print">
+        <div class="grid grid-cols-3 gap-2 max-w-lg mx-auto">
+            <button onclick="saveCurrentInvoiceToHistory()" class="py-2.5 px-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 rounded-lg border border-slate-700 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="save" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                <span>Simpan</span>
+            </button>
+            <button id="btn-export-jpeg-mobile" onclick="exportToJPEG()" class="py-2.5 px-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg shadow-sm flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="image" class="w-4 h-4 shrink-0"></i>
+                <span>JPEG</span>
+            </button>
+            <button id="btn-export-pdf-mobile" onclick="exportToPDF()" class="py-2.5 px-2 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg shadow-sm flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="file-down" class="w-4 h-4 shrink-0"></i>
+                <span>PDF</span>
+            </button>
+        </div>
+    </div>
 
     <script>
         // ==========================================
@@ -595,7 +671,8 @@
         let appState = {
             status: 'BELUM LUNAS', // 'LUNAS' | 'BELUM LUNAS' | 'DP'
             customLogoBase64: '',
-            items: getDefaultItems()
+            items: getDefaultItems(),
+            mobileView: 'editor' // 'editor' | 'preview'
         };
 
         // ==========================================
@@ -611,7 +688,76 @@
             setInvoiceStatus(appState.status);
             renderPreview();
             updateHistoryBadge();
+            fitA4PreviewToScreen();
         });
+
+        window.addEventListener('resize', () => {
+            fitA4PreviewToScreen();
+        });
+
+        // ==========================================
+        // RESPONSIVE MOBILE SWITCHER & AUTO-FIT A4
+        // ==========================================
+        function switchMobileView(view) {
+            appState.mobileView = view;
+            const editorPanel = document.getElementById('panel-editor');
+            const previewPanel = document.getElementById('panel-preview');
+            const tabEditor = document.getElementById('mobile-tab-editor');
+            const tabPreview = document.getElementById('mobile-tab-preview');
+
+            if (view === 'preview') {
+                editorPanel.classList.add('hidden');
+                previewPanel.classList.remove('hidden');
+                previewPanel.classList.add('flex');
+
+                tabPreview.className = 'py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm transition';
+                tabEditor.className = 'py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-slate-700/70 text-slate-300 hover:text-white transition';
+
+                renderPreview();
+                requestAnimationFrame(() => {
+                    fitA4PreviewToScreen();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            } else {
+                previewPanel.classList.add('hidden');
+                previewPanel.classList.remove('flex');
+                editorPanel.classList.remove('hidden');
+
+                tabEditor.className = 'py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow-sm transition';
+                tabPreview.className = 'py-2 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-slate-700/70 text-slate-300 hover:text-white transition';
+            }
+        }
+
+        function fitA4PreviewToScreen() {
+            const wrapper = document.getElementById('a4-scale-wrapper');
+            const inner = document.getElementById('a4-scale-inner');
+            const paper = document.getElementById('invoice-paper');
+            const zoomBadge = document.getElementById('zoom-indicator');
+            if (!wrapper || !inner || !paper) return;
+
+            // Reset sementara agar ukuran natural A4 terbaca akurat
+            inner.style.transform = 'none';
+            wrapper.style.height = 'auto';
+
+            const availableWidth = wrapper.clientWidth;
+            const paperWidth = paper.offsetWidth;
+            const paperHeight = paper.offsetHeight;
+
+            if (availableWidth > 0 && paperWidth > availableWidth) {
+                const scale = availableWidth / paperWidth;
+                inner.style.transform = `scale(${scale})`;
+                wrapper.style.height = `${Math.ceil(paperHeight * scale)}px`;
+                if (zoomBadge) {
+                    zoomBadge.textContent = `Skala ${Math.round(scale * 100)}% (Fit HP)`;
+                }
+            } else {
+                inner.style.transform = 'none';
+                wrapper.style.height = 'auto';
+                if (zoomBadge) {
+                    zoomBadge.textContent = '100% A4';
+                }
+            }
+        }
 
         // ==========================================
         // FALLBACK LOGO OTOMATIS DARI FOLDER
@@ -857,22 +1003,22 @@
             const btnPaid = document.getElementById('status-btn-paid');
 
             [btnUnpaid, btnDp, btnPaid].forEach(btn => {
-                btn.className = 'status-selector py-2 px-2 text-xs font-bold rounded-lg border-2 border-slate-200 text-slate-500 bg-slate-50 hover:bg-slate-100 transition text-center';
+                btn.className = 'status-selector py-2.5 px-1.5 text-[11px] sm:text-xs font-bold rounded-lg border-2 border-slate-200 text-slate-500 bg-slate-50 hover:bg-slate-100 transition text-center';
             });
 
             if (status === 'BELUM LUNAS') {
-                btnUnpaid.className = 'status-selector py-2 px-2 text-xs font-bold rounded-lg border-2 border-rose-600 bg-rose-50 text-rose-700 shadow-sm transition text-center';
+                btnUnpaid.className = 'status-selector py-2.5 px-1.5 text-[11px] sm:text-xs font-bold rounded-lg border-2 border-rose-600 bg-rose-50 text-rose-700 shadow-sm transition text-center';
             } else if (status === 'DP') {
-                btnDp.className = 'status-selector py-2 px-2 text-xs font-bold rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-700 shadow-sm transition text-center';
+                btnDp.className = 'status-selector py-2.5 px-1.5 text-[11px] sm:text-xs font-bold rounded-lg border-2 border-amber-500 bg-amber-50 text-amber-700 shadow-sm transition text-center';
             } else if (status === 'LUNAS') {
-                btnPaid.className = 'status-selector py-2 px-2 text-xs font-bold rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-700 shadow-sm transition text-center';
+                btnPaid.className = 'status-selector py-2.5 px-1.5 text-[11px] sm:text-xs font-bold rounded-lg border-2 border-emerald-600 bg-emerald-50 text-emerald-700 shadow-sm transition text-center';
             }
 
             renderPreview();
         }
 
         // ==========================================
-        // MANAJEMEN ITEM BARANG / JASA DINAMIS (BEBAS EDIT)
+        // MANAJEMEN ITEM BARANG / JASA DINAMIS
         // ==========================================
         function addItemRow() {
             appState.items.push({
@@ -926,28 +1072,28 @@
                 card.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-bold text-slate-400 uppercase">Item #${index + 1}</span>
-                        <button type="button" onclick="removeItemRow(${item.id})" class="text-slate-400 hover:text-rose-600 p-1 rounded transition" title="Hapus baris">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        <button type="button" onclick="removeItemRow(${item.id})" class="text-slate-400 hover:text-rose-600 p-1.5 rounded transition" title="Hapus baris">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
                     <div>
-                        <input type="text" value="${escapeHtml(item.name)}" oninput="updateItemField(${item.id}, 'name', this.value)" placeholder="Nama barang atau jasa..." class="w-full px-2.5 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <input type="text" value="${escapeHtml(item.name)}" oninput="updateItemField(${item.id}, 'name', this.value)" placeholder="Nama barang atau jasa..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
                     </div>
                     <div class="grid grid-cols-3 gap-2">
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Qty</label>
-                            <input type="number" min="0" step="any" value="${item.qty}" oninput="updateItemField(${item.id}, 'qty', this.value)" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Qty</label>
+                            <input type="number" min="0" step="any" value="${item.qty}" oninput="updateItemField(${item.id}, 'qty', this.value)" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Harga (Rp)</label>
-                            <input type="number" min="0" value="${item.price}" oninput="updateItemField(${item.id}, 'price', this.value)" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Harga (Rp)</label>
+                            <input type="number" min="0" value="${item.price}" oninput="updateItemField(${item.id}, 'price', this.value)" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
                         <div>
-                            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Diskon (Rp)</label>
-                            <input type="number" min="0" value="${item.discount}" oninput="updateItemField(${item.id}, 'discount', this.value)" class="w-full px-2 py-1.5 text-xs border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
+                            <label class="block text-[11px] font-semibold text-slate-500 mb-0.5">Diskon (Rp)</label>
+                            <input type="number" min="0" value="${item.discount}" oninput="updateItemField(${item.id}, 'discount', this.value)" class="w-full px-2.5 py-2 text-sm border border-slate-300 rounded-md focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
                     </div>
-                    <div class="flex justify-between items-center pt-1 border-t border-slate-100 text-xs">
+                    <div class="flex justify-between items-center pt-1.5 border-t border-slate-100 text-xs">
                         <span class="text-slate-500">Subtotal Item:</span>
                         <span id="item-sub-${item.id}" class="font-bold text-slate-800">${formatRupiah(subtotal)}</span>
                     </div>
@@ -1074,6 +1220,9 @@
             document.getElementById('prev-generated-timestamp').textContent = `Dicetak pada: ${now.toLocaleDateString('id-ID')} ${now.toLocaleTimeString('id-ID', {hour: '2-digit', minute:'2-digit'})}`;
 
             saveCurrentDraft();
+            if (appState.mobileView === 'preview') {
+                fitA4PreviewToScreen();
+            }
         }
 
         function toggleSummaryRow(rowId, show, valId, formattedVal) {
@@ -1091,18 +1240,36 @@
         // ==========================================
         async function exportToPDF() {
             const element = document.getElementById('invoice-paper');
-            const btn = document.getElementById('btn-export-pdf');
-            const originalHTML = btn.innerHTML;
+            const previewPanel = document.getElementById('panel-preview');
+            const scaleInner = document.getElementById('a4-scale-inner');
+            const btnDesktop = document.getElementById('btn-export-pdf');
+            const btnMobile = document.getElementById('btn-export-pdf-mobile');
+            const origDesktopHTML = btnDesktop ? btnDesktop.innerHTML : '';
+            const origMobileHTML = btnMobile ? btnMobile.innerHTML : '';
 
             const invNum = (document.getElementById('inv-number').value.trim() || 'Invoice').replace(/[^a-zA-Z0-9-_]/g, '_');
             const clientName = (document.getElementById('client-name').value.trim() || 'Pelanggan').replace(/[^a-zA-Z0-9-_]/g, '_');
             const filename = `${invNum}_${clientName}.pdf`;
 
+            const wasHiddenOnMobile = previewPanel.classList.contains('hidden');
+
             try {
-                btn.disabled = true;
-                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memproses PDF...</span>`;
+                if (btnDesktop) {
+                    btnDesktop.disabled = true;
+                    btnDesktop.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memproses PDF...</span>`;
+                }
+                if (btnMobile) {
+                    btnMobile.disabled = true;
+                    btnMobile.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Proses...</span>`;
+                }
                 lucide.createIcons();
 
+                // Pastikan preview terbuka & skala 100% penuh selama proses render export
+                if (wasHiddenOnMobile) {
+                    previewPanel.classList.remove('hidden');
+                    previewPanel.classList.add('flex');
+                }
+                scaleInner.style.transform = 'none';
                 const origShadow = element.style.boxShadow;
                 element.style.boxShadow = 'none';
 
@@ -1128,10 +1295,21 @@
                 showToast(`File PDF berhasil diunduh: ${filename}`);
             } catch (err) {
                 console.error('Export PDF error:', err);
-                showToast('Gagal membuat PDF. Jalankan via localhost/XAMPP agar logo lokal ter-export.', 'error');
+                showToast('Gagal membuat PDF. Coba buka via link online atau localhost.', 'error');
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHTML;
+                if (wasHiddenOnMobile) {
+                    previewPanel.classList.add('hidden');
+                    previewPanel.classList.remove('flex');
+                }
+                fitA4PreviewToScreen();
+                if (btnDesktop) {
+                    btnDesktop.disabled = false;
+                    btnDesktop.innerHTML = origDesktopHTML;
+                }
+                if (btnMobile) {
+                    btnMobile.disabled = false;
+                    btnMobile.innerHTML = origMobileHTML;
+                }
                 lucide.createIcons();
             }
         }
@@ -1141,18 +1319,35 @@
         // ==========================================
         async function exportToJPEG() {
             const element = document.getElementById('invoice-paper');
-            const btn = document.getElementById('btn-export-jpeg');
-            const originalHTML = btn.innerHTML;
+            const previewPanel = document.getElementById('panel-preview');
+            const scaleInner = document.getElementById('a4-scale-inner');
+            const btnDesktop = document.getElementById('btn-export-jpeg');
+            const btnMobile = document.getElementById('btn-export-jpeg-mobile');
+            const origDesktopHTML = btnDesktop ? btnDesktop.innerHTML : '';
+            const origMobileHTML = btnMobile ? btnMobile.innerHTML : '';
 
             const invNum = (document.getElementById('inv-number').value.trim() || 'Invoice').replace(/[^a-zA-Z0-9-_]/g, '_');
             const clientName = (document.getElementById('client-name').value.trim() || 'Pelanggan').replace(/[^a-zA-Z0-9-_]/g, '_');
             const filename = `${invNum}_${clientName}.jpg`;
 
+            const wasHiddenOnMobile = previewPanel.classList.contains('hidden');
+
             try {
-                btn.disabled = true;
-                btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memproses JPEG...</span>`;
+                if (btnDesktop) {
+                    btnDesktop.disabled = true;
+                    btnDesktop.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Memproses JPEG...</span>`;
+                }
+                if (btnMobile) {
+                    btnMobile.disabled = true;
+                    btnMobile.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Proses...</span>`;
+                }
                 lucide.createIcons();
 
+                if (wasHiddenOnMobile) {
+                    previewPanel.classList.remove('hidden');
+                    previewPanel.classList.add('flex');
+                }
+                scaleInner.style.transform = 'none';
                 const origShadow = element.style.boxShadow;
                 element.style.boxShadow = 'none';
 
@@ -1176,10 +1371,21 @@
                 showToast(`Gambar JPEG berhasil diunduh: ${filename}`);
             } catch (err) {
                 console.error('Export JPEG error:', err);
-                showToast('Gagal mengekspor JPEG. Jalankan via localhost/XAMPP agar logo lokal ter-export.', 'error');
+                showToast('Gagal mengekspor JPEG. Coba buka via link online atau localhost.', 'error');
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHTML;
+                if (wasHiddenOnMobile) {
+                    previewPanel.classList.add('hidden');
+                    previewPanel.classList.remove('flex');
+                }
+                fitA4PreviewToScreen();
+                if (btnDesktop) {
+                    btnDesktop.disabled = false;
+                    btnDesktop.innerHTML = origDesktopHTML;
+                }
+                if (btnMobile) {
+                    btnMobile.disabled = false;
+                    btnMobile.innerHTML = origMobileHTML;
+                }
                 lucide.createIcons();
             }
         }
@@ -1288,7 +1494,7 @@
                     <div class="text-center py-10 text-slate-400">
                         <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-50"></i>
                         <p class="text-sm font-medium">Belum ada riwayat invoice tersimpan.</p>
-                        <p class="text-xs mt-1">Klik tombol "Simpan" di menu atas untuk menyimpan invoice.</p>
+                        <p class="text-xs mt-1">Klik tombol "Simpan" untuk menyimpan invoice.</p>
                     </div>
                 `;
             } else {
